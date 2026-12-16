@@ -47,7 +47,7 @@ const Home = () => {
   const fetchEvents = async () => {
     setLoadingEvents(true)
     try {
-      const res = await axios.get("https://fullstack-app-cra5.onrender.com/api/events")
+      const res = await axios.get("https://fullstack-app-cra5.onrender.com/api/events", { withCredentials: true })
       setEvents(res.data)
     } catch (err) {
       console.error(err)
@@ -67,7 +67,7 @@ const Home = () => {
     if (!selectedEvent) return
     setDeleting(true)
     try {
-      await axios.delete(`https://fullstack-app-cra5.onrender.com/api/events/${selectedEvent._id}`)
+      await axios.delete(`https://fullstack-app-cra5.onrender.com/api/events/${selectedEvent._id}`, { withCredentials: true })
       toast.success("Event deleted successfully 🎉")
       await fetchEvents()
       setShowDelete(false)
@@ -107,7 +107,7 @@ const Home = () => {
         location: editForm.location,
         description: editForm.description,
         date: editForm.date,
-      })
+      }, { withCredentials: true })
       toast.success("Event updated successfully ✅")
       await fetchEvents()
       setShowEdit(false)

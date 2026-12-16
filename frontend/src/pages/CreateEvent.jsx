@@ -36,7 +36,7 @@ const CreateEvent = () => {
         location,
         description,
         date,
-      });
+      }, { withCredentials: true });
 
       toast.success("🎉 Event created successfully!");
       setTimeout(() => navigate("/"), 2000);

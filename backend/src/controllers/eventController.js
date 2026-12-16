@@ -2,7 +2,7 @@ const Event = require("../models/event");
 
 exports.getEvents = async (req, res) => {
   try {
-    const events = await Event.find();
+    const events = await Event.find({ owner: req.userId });
     res.json(events);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -11,7 +11,7 @@ exports.getEvents = async (req, res) => {
 
 exports.getEventById = async (req, res) => {
   try {
-    const event = await Event.findById(req.params.id);
+    const event = await Event.findOne({ _id: req.params.id, owner: req.userId });
     if (!event) {
       return res.status(404).json({ message: 'Event not found' });
     }
@@ -36,7 +36,7 @@ exports.createEvent = async (req, res) => {
   }
 
   try {
-    const event = new Event({ name, date,location,description });
+    const event = new Event({ name, date, location, description, owner: req.userId });
 
     console.log("event",event)
     await event.save();
@@ -51,7 +51,7 @@ exports.editEvent = async (req, res) => {
   const { name, date,location,description } = req.body;
 
   try {
-    const event = await Event.findById(eventId);
+    const event = await Event.findOne({ _id: eventId, owner: req.userId });
     if (!event) return res.status(404).json({ message: 'Event not found' });
     event.name = name;
     event.location = location;
@@ -65,9 +65,13 @@ exports.editEvent = async (req, res) => {
 };
 
 exports.deleteEvent = async (req, res) => {
-  const deleted = await Event.findByIdAndDelete(req.params.id);
-  if (!deleted) return res.status(404).json({ msg: "Event not found" });
-  res.json({ msg: "Deleted" });
+  try {
+    const deleted = await Event.findOneAndDelete({ _id: req.params.id, owner: req.userId });
+    if (!deleted) return res.status(404).json({ message: "Event not found" });
+    res.json({ message: "Deleted" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 };
 
 // Backward-compatible alias for older route usage.
